@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual Alert System Digital Prototype - Scooter Dashboard</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            height: 100vh;
+            overflow: auto;
+            color: #fff;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ffcc;
+            margin: 20px 0;
+            text-align: center;
+            text-shadow: 0 0 10px #00ffcc;
+        }
+        .container {
+            display: flex;
+            gap: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dashboard {
+            width: 500px;
+            height: 300px;
+            background: linear-gradient(135deg, #333, #111);
+            border-radius: 100px 100px 20px 20px;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0, 255, 204, 0.3);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .dashboard-label {
+            color: #00ffcc;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px #00ffcc;
+        }
+        .switch-container {
+            display: flex;
+            gap: 80px;
+            margin-top: 20px;
+        }
+        .switch {
+            width: 80px;
+            height: 80px;
+            color: #fff;
+            font-size: 12px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+            transition: transform 0.2s;
+        }
+        .switch:hover {
+            transform: scale(1.1);
+        }
+        .switch-1 { background-color: #ff4d4d; }
+        .switch-2 { background-color: #4dff4d; }
+        .switch-3 { background-color: #4d4dff; }
+        .switch-label {
+            color: #00ffcc;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 5px;
+        }
+        .tilt-button {
+            width: 250px;
+            height: 50px;
+            background-color: #ff4d4d;
+            color: #fff;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 0 15px #ff4d4d;
+            transition: transform 0.2s;
+        }
+        .tilt-button:hover {
+            transform: scale(1.05);
+        }
+        .mobile {
+            width: 320px;
+            height: 650px;
+            background-color: #000;
+            border-radius: 40px;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0, 255, 204, 0.3);
+            overflow: hidden;
+        }
+        .mobile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 30px;
+            background-color: #000;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 2;
+        }
+        .mobile::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 5px;
+            background-color: #fff;
+            border-radius: 5px;
+        }
+        .status-bar {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: #fff;
+            font-size: 12px;
+            z-index: 3;
+        }
+        .mobile-screen {
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 80px);
+            background-image: url('https://images.apple.com/v/iphone/home/bu/images/overview/hero/iphone_15_pro__engrwkxiyg2e_large.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .home-screen {
+            position: absolute;
+            bottom: 20px;
+            left: 40px;
+            right: 40px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+        }
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            background-size: cover;
+            background-position: center;
+        }
+        .app-icon.sms {
+            background-image: url('https://img.icons8.com/ios-filled/50/ffffff/messages.png');
+            background-color: #34c759;
+        }
+        .app-icon.call {
+            background-image: url('https://img.icons8.com/ios-filled/50/ffffff/phone.png');
+            background-color: #32d74b;
+        }
+        .app-icon.gallery {
+            background-image: url('https://img.icons8.com/ios-filled/50/ffffff/photo-gallery.png');
+            background-color: #ff9500;
+        }
+        .app-icon.maps {
+            background-image: url('https://img.icons8.com/ios-filled/50/ffffff/maps.png');
+            background-color: #ff3b30;
+        }
+        .sms-app {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background-color: #e5e5e5;
+        }
+        .call-app {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background-color: #000;
+            color: #fff;
+            align-items: center;
+            justify-content: center;
+        }
+        .call-header {
+            background-color: #007bff;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            position: relative;
+            width: 100%;
+        }
+        .call-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .call-info {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .call-timer {
+            font-size: 18px;
+        }
+        .call-buttons {
+            display: flex;
+            gap: 20px;
+        }
+        .call-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+        }
+        .accept-button { background-color: #34c759; }
+        .decline-button { background-color: #ff3b30; }
+        .sms-header {
+            background-color: #007bff;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            position: relative;
+        }
+        .back-button {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .delete-button {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: #ff3b30;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .chat-area {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background-color: #e5e5e5;
+        }
+        .popup-notification {
+            position: absolute;
+            top: 50px;
+            left: 10px;
+            right: 10px;
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 4;
+            display: none;
+            cursor: pointer;
+            animation: slideDown 0.5s ease-out;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+        .popup-title {
+            font-weight: bold;
+            color: #000;
+        }
+        .popup-teaser {
+            color: #555;
+        }
+        .notification {
+            background-color: #dcf8c6;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 10px 0;
+            max-width: 80%;
+            align-self: flex-end;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            font-size: 14px;
+            color: #000;
+            white-space: pre-wrap;
+            position: relative;
+        }
+        .notification::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 10px;
+            border-width: 10px 10px 0 0;
+            border-style: solid;
+            border-color: #dcf8c6 transparent;
+        }
+        .no-alert {
+            color: #999;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .location-link {
+            color: #007bff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">Dual Alert System Prototype - Scooter Dashboard</div>
+    <div class="container">
+        <div class="dashboard">
+            <div class="dashboard-label">Scooter Dashboard</div>
+            <div class="switch-container">
+                <div style="text-align: center;">
+                    <button class="switch switch-1" onclick="showNotification('Alert sent to Police!\nSMS with GPS location.', 'Police Alert')">Switch 1</button>
+                    <div class="switch-label">(Alert Police)</div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="switch switch-2" onclick="showNotification('Alert sent to Family!\nSMS with GPS location.', 'Family Alert')">Switch 2</button>
+                    <div class="switch-label">(Alert Family)</div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="switch switch-3" onclick="showCallScreen()">Switch 3</button>
+                    <div class="switch-label">(Location + Call)</div>
+                </div>
+            </div>
+            <button class="tilt-button" onclick="showNotification('Accident detected!\nSMS with GPS location\nto emergency contacts.', 'Accident Detected')">Simulate Tilt/Accident</button>
+        </div>
+        <div class="mobile">
+            <div class="status-bar">
+                <span id="currentTime"></span>
+                <span>📶 🔋</span>
+            </div>
+            <div class="mobile-screen" id="mobileScreen">
+                <div class="home-screen" id="homeScreen">
+                    <div class="app-icon sms" onclick="switchToSMS()">SMS</div>
+                    <div class="app-icon call">Call</div>
+                    <div class="app-icon gallery">Gallery</div>
+                    <div class="app-icon maps">Maps</div>
+                </div>
+                <div class="sms-app" id="smsApp">
+                    <div class="sms-header">
+                        <button class="back-button" onclick="switchToHome()">&lt; Back</button>
+                        SMS App - Emergency
+                        <button class="delete-button" onclick="deleteAllAlerts()">Delete All</button>
+                    </div>
+                    <div class="chat-area" id="chatArea">
+                        <div class="no-alert">No messages yet.</div>
+                    </div>
+                </div>
+                <div class="call-app" id="callApp">
+                    <div class="call-header">
+                        <button class="back-button" onclick="switchToHome()">End Call</button>
+                        Incoming Call
+                    </div>
+                    <div class="call-content">
+                        <div class="call-info">Emergency Contact</div>
+                        <div class="call-timer" id="callTimer">Ringing...</div>
+                        <div class="call-buttons">
+                            <button class="call-button accept-button" onclick="startCall()">Accept</button>
+                            <button class="call-button decline-button" onclick="switchToHome()">Decline</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="popup-notification" id="popupNotification" onclick="switchToSMS()">
+                <div class="popup-title" id="popupTitle"></div>
+                <div class="popup-teaser">Tap to view details</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const mobileScreen = document.getElementById('mobileScreen');
+        const homeScreen = document.getElementById('homeScreen');
+        const smsApp = document.getElementById('smsApp');
+        const callApp = document.getElementById('callApp');
+        const chatArea = document.getElementById('chatArea');
+        const popupNotification = document.getElementById('popupNotification');
+        const popupTitle = document.getElementById('popupTitle');
+        const callTimer = document.getElementById('callTimer');
+        const currentTime = document.getElementById('currentTime');
+        let currentView = 'home';
+        let audioCtx;
+        let lastNotification = null;
+        let notificationTimeout = null;
+        let callInterval = null;
+        let ringtoneOscillator = null;
+
+        // Update real-time clock
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            currentTime.textContent = timeString;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBuzzer() {
+            initAudio();
+            const oscillator = audioCtx.createOscillator();
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            oscillator.connect(audioCtx.destination);
+            oscillator.start();
+            setTimeout(() => {
+                oscillator.stop();
+            }, 2000);
+        }
+
+        function playRingtone() {
+            initAudio();
+            ringtoneOscillator = audioCtx.createOscillator();
+            ringtoneOscillator.type = 'sine';
+            ringtoneOscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+            ringtoneOscillator.connect(audioCtx.destination);
+            ringtoneOscillator.start();
+            setInterval(() => {
+                ringtoneOscillator.frequency.setValueAtTime(
+                    ringtoneOscillator.frequency.value === 440 ? 494 : 440,
+                    audioCtx.currentTime
+                );
+            }, 500);
+        }
+
+        function stopRingtone() {
+            if (ringtoneOscillator) {
+                ringtoneOscillator.stop();
+                ringtoneOscillator = null;
+            }
+        }
+
+        function switchToSMS() {
+            currentView = 'sms';
+            homeScreen.style.display = 'none';
+            smsApp.style.display = 'flex';
+            callApp.style.display = 'none';
+            popupNotification.style.display = 'none';
+            stopRingtone();
+            clearTimeout(notificationTimeout);
+            clearInterval(notificationTimeout);
+        }
+
+        function switchToHome() {
+            currentView = 'home';
+            smsApp.style.display = 'none';
+            callApp.style.display = 'none';
+            homeScreen.style.display = 'grid';
+            stopRingtone();
+            clearInterval(callInterval);
+        }
+
+        function showCallScreen() {
+            playBuzzer();
+            const message = 'Location sent!\nSMS with GPS location.';
+            const title = 'Location Alert';
+            showNotification(message, title, true);
+
+            currentView = 'call';
+            homeScreen.style.display = 'none';
+            smsApp.style.display = 'none';
+            callApp.style.display = 'flex';
+            popupNotification.style.display = 'none';
+            callTimer.textContent = 'Ringing...';
+            playRingtone();
+            clearTimeout(notificationTimeout);
+            clearInterval(notificationTimeout);
+
+            callApp.querySelector('.call-content').innerHTML = `
+                <div class="call-info">Emergency Contact</div>
+                <div class="call-timer" id="callTimer">Ringing...</div>
+                <div class="call-buttons">
+                    <button class="call-button accept-button" onclick="startCall()">Accept</button>
+                    <button class="call-button decline-button" onclick="switchToHome()">Decline</button>
+                </div>
+            `;
+        }
+
+        function startCall() {
+            stopRingtone();
+            let seconds = 0;
+            callTimer.textContent = '00:00';
+            callInterval = setInterval(() => {
+                seconds++;
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                callTimer.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+            callApp.querySelector('.call-content').innerHTML = `
+                <div class="call-info">Call in Progress...</div>
+                <div class="call-timer" id="callTimer">${callTimer.textContent}</div>
+                <button class="call-button decline-button" onclick="switchToHome()">End Call</button>
+            `;
+        }
+
+        function deleteAllAlerts() {
+            while (chatArea.firstChild) {
+                chatArea.removeChild(chatArea.firstChild);
+            }
+            const noAlert = document.createElement('div');
+            noAlert.className = 'no-alert';
+            noAlert.textContent = 'No messages yet.';
+            chatArea.appendChild(noAlert);
+        }
+
+        function showNotification(message, title, isCall = false) {
+            playBuzzer();
+            const locationLink = '<br>GPS Location: <a class="location-link" href="https://www.google.com/maps?q=17.0005,81.8040" target="_blank">View on Map</a>';
+            const fullMessage = message + locationLink;
+
+            if (!isCall && lastNotification === fullMessage) return;
+            lastNotification = fullMessage;
+
+            addToChat(fullMessage);
+
+            if (currentView === 'home' && !isCall) {
+                popupTitle.textContent = title;
+                popupNotification.style.display = 'block';
+                clearTimeout(notificationTimeout);
+                clearInterval(notificationTimeout);
+                notificationTimeout = setInterval(() => {
+                    if (currentView === 'home') {
+                        playBuzzer();
+                        popupNotification.style.display = 'block';
+                        setTimeout(() => {
+                            if (currentView === 'home') {
+                                popupNotification.style.display = 'none';
+                            }
+                        }, 5000);
+                    }
+                }, 15000);
+                setTimeout(() => {
+                    if (currentView === 'home') {
+                        popupNotification.style.display = 'none';
+                    }
+                }, 5000);
+            }
+        }
+
+        function addToChat(fullMessage) {
+            const noAlert = chatArea.querySelector('.no-alert');
+            if (noAlert) noAlert.remove();
+
+            const noti = document.createElement('div');
+            noti.className = 'notification';
+            noti.innerHTML = fullMessage;
+            chatArea.appendChild(noti);
+
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    </script>
+</body>
+</html>
